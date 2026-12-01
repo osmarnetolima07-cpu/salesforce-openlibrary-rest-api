@@ -1,0 +1,59 @@
+<template>
+    <lightning-card title="Painel Financeiro & Histórico do Leitor" icon-name="standard:account">
+        <!-- Botão de ação no topo do card (só aparece se houver multa ou suspensão) -->
+        <div slot="actions">
+            <template lwc:if={exibirBotaoQuitar}>
+                <lightning-button label="Quitar Multas & Reativar Leitor" variant="success" icon-name="utility:check"
+                    onclick={handleQuitarMultas} disabled={carregando}>
+                </lightning-button>
+            </template>
+        </div>
+
+        <div class="slds-p-around_medium">
+            <!-- Spinner de carregamento -->
+            <template lwc:if={carregando}>
+                <lightning-spinner alternative-text="Processando..." size="medium"></lightning-spinner>
+            </template>
+
+            <template lwc:if={dadosCarregados}>
+                <!-- Cartão de Status Dinâmico (Verde = Ativo | Vermelho = Suspenso) -->
+                <div class={classeAlertaStatus} role="alert">
+                    <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-wrap">
+                        <div>
+                            <p class="slds-text-title_caps">Status do Leitor</p>
+                            <p class="slds-text-heading_medium slds-m-top_xx-small">
+                                <strong>{statusConta}</strong>
+                            </p>
+                        </div>
+                        <div class="slds-text-align_right">
+                            <p class="slds-text-title_caps">Total de Multas Pendentes</p>
+                            <p class="slds-text-heading_medium slds-m-top_xx-small">
+                                <lightning-formatted-number value={totalMultas} format-style="currency"
+                                    currency-code="BRL">
+                                </lightning-formatted-number>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabela de Histórico de Empréstimos -->
+                <div class="slds-m-top_medium">
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">
+                        Histórico de Empréstimos ({quantidadeEmprestimos})
+                    </h3>
+
+                    <template lwc:if={temEmprestimos}>
+                        <lightning-datatable key-field="Id" data={emprestimos} columns={colunas} hide-checkbox-column>
+                        </lightning-datatable>
+                    </template>
+
+                    <template lwc:else>
+                        <p class="slds-text-color_weak slds-p-vertical_small">
+                            Nenhum empréstimo registrado para este leitor.
+                        </p>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>
